@@ -28,7 +28,7 @@ export class Camera {
       -this.position[2],
     ]);
 
-    console.log("Setting model view param!");
+    // console.log("Setting model view param!");
     this.modelView = modelView;
 
     const normal = mat3.create();
@@ -51,23 +51,23 @@ export class Camera {
   }
 
   // ---------- helpers for movement (walking) ----------
-  // TODO: return the direction the camera is looking, as a unit vector in world space
+  // DONE: turn the direction the camera is looking, as a unit vector in world space
   getForward() {
-    let invViewMat = mat4.invert(this.modelView);
+    let invViewMat = mat4.create();
+    mat4.invert(invViewMat, this.modelView);
     let worldLook = vec4.create();
     vec4.transformMat4(worldLook, [0.0, 0.0, -1.0, 0.0], invViewMat);
-    return vec4.normalize(worldLook);
+    let forward = vec3.fromValues(worldLook[0], worldLook[1], worldLook[2]);
+    return vec3.normalize(forward, forward);
   }
 
   // right vector (walk left/right)
   getRight() {
     const up = [0, 1, 0]; // World up direction is fixed as +Y
-    const forward = [0, 0, 0]; // TODO: update forward vector
-
-    const right = [0, 0, 0]; // TODO: right = forward x up
-
-    // TODO: normalize right vector
-    return [0, 0, 0]; // replace with normalized_right
+    const forward = this.getForward(); // DONE: update forward vector
+    const right = vec3.create();
+    vec3.cross(right, forward, up); // DONE: right = forward × up
+    return vec3.normalize(right, right);
   }
 
   // get distance from origin - “radius” from the origin, the center of the environment
@@ -94,20 +94,21 @@ export class Camera {
 
   // ---------- NEW: walking movement, move camera ----------
   moveForward(amount) {
-    console.log("ROTU: ", this.rotU);
-    console.log("ROTV: ", this.rotV);
-    const f = this.getForward();
-    console.log("f: ", f);
+    console.log("THIS IS AMOUNT (in moveForward): ", amount);
 
-    // TODO: move along f by 'amount'
+    const fDir = this.getForward();
+    const scaled = vec3.scale(vec3.create(), fDir, amount);
 
+    console.log("fDir: ", fDir);
+    console.log("scaled: ", scaled);
+    vec3.add(this.position, this.position, scaled);
     this.clampDistance(); // call helper to keep within min/max distance
   }
 
   moveRight(amount) {
     const r = this.getRight();
-    // TODO: move along r by 'amount'
-
+    const scaled = vec3.scale(vec3.create(), r, amount);
+    vec3.add(this.position, this.position, scaled);
     this.clampDistance(); // call helper to keep within min/max distance
   }
 

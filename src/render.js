@@ -73,7 +73,7 @@ export class WebGLRenderer {
       const fsText = await fetch(`./shaders/${name}.frag`).then((r) =>
         r.text()
       );
-      this.programs[name].reload(vsText, fsText);
+      this.programs["raytrace"].reload(vsText, fsText);
       this.statusElem.textContent = "Shaders reloaded successfully!";
     } catch (error) {
       console.error("Shader reload failed:", error);
@@ -102,9 +102,8 @@ export class WebGLRenderer {
       this.innerMesh.loadData(plyData.vertices, plyData.faces);
       this.innerMesh.processGeometry();
       this.innerMesh.createBuffers(this.gl);
-      this.statusElem.textContent = `PLY "${file.name}" loaded successfully! (${
-        plyData.vertices.length / 3
-      } vertices, ${plyData.faces.length / 3} faces)`;
+      this.statusElem.textContent = `PLY "${file.name}" loaded successfully! (${plyData.vertices.length / 3
+        } vertices, ${plyData.faces.length / 3} faces)`;
     } catch (error) {
       console.error(`PLY "${file.name}" loading failed:`, error);
       this.statusElem.textContent =
@@ -173,8 +172,7 @@ export class WebGLRenderer {
       this.outerMesh.processGeometry();
       this.outerMesh.createBuffers(this.gl);
       console.log(
-        `Outer mesh "${file}" loaded successfully! (${
-          plyData.vertices.length / 3
+        `Outer mesh "${file}" loaded successfully! (${plyData.vertices.length / 3
         } vertices, ${plyData.faces.length / 3} faces)`
       );
       const texResponse = await fetch(texFile);

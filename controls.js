@@ -24,7 +24,7 @@ export class Controls {
     this.objectScale = document.getElementById("objectScaleSlider");
     this.objectScaleOut = document.getElementById("objectScaleVal");
 
-    // TODO: Read step_size variables
+    // DONE: Read step_size variables
     this.lookStep = document.getElementById("lookStepSlider");
     this.lookStepOut = document.getElementById("lookStepVal");
     this.walkStep = document.getElementById("walkStepSlider");
@@ -95,36 +95,17 @@ export class Controls {
       this.blend?.addEventListener(evt, this.update);
     });
 
-    // TODO: add event listeners for mouse/trackpad controls
+    // DONE: add event listeners for mouse/trackpad controls
     if (this.canvas) {
       // HINT: events to look for: mousedown, mousemove, mouseup, mouseleave, wheel
+      this.canvas.addEventListener("mousedown", (e) => { this.onMouseDown(e) });
+      this.canvas.addEventListener("mousemove", (e) => { this.onMouseMove(e) });
+      this.canvas.addEventListener("mouseup", (e) => { this.onMouseUp(e) });
+      this.canvas.addEventListener("wheel", (e) => { this.onWheel(e) });
     }
 
-    // TODO: listen for keyboard controls (WASD + arrows)
-    // window.addEventListener(...TODO);
-    window.addEventListener("keypress", (e) => {
-      console.log("Key Press: ", e.key);
-      
-      if (e.key == "w") this.camera.moveForward(1);
-      // if (e.key == "a") this.camera.moveRight(1);
-      if (e.key == "s") this.camera.moveForward(1);
-      // if (e.key == "d") this.camera.moveRight(1);
-    })
-
-    window.addEventListener("keydown", (e) => {
-      console.log("Key Press: ", e);
-
-      console.log("look step: ", this.lookStep);
-
-      let lookStep = this.getLookStep();
-      console.log("look step: ", lookStep);
-
-      
-      if (e.key == "ArrowUp") this.camera.rotate(0.0, -lookStep); // inverted? lol
-      if (e.key == "ArrowDown") this.camera.rotate(0.0, lookStep);
-      if (e.key == "ArrowLeft") this.camera.rotate(-lookStep, 0.0);
-      if (e.key == "ArrowRight") this.camera.rotate(lookStep, 0.0);
-    })
+    // DONE: listen for keyboard controls (WASD + arrows)
+    window.addEventListener("keydown", (e) => this.onKeyDown(e));
   }
 
   // update slider outputs
@@ -144,19 +125,24 @@ export class Controls {
     if (this.objectScale && this.objectScaleOut) {
       this.objectScaleOut.textContent = this.objectScale.value;
     }
-    // TODO: update UI slider values for walkStep and lookStep
+    // DONE: update UI slider values for walkStep and lookStep
     if (this.lookStep & this.lookStepOut) {
       this.lookStepOut.textContent = this.lookStep.value;
     }
+    if (this.walkStep & this.walkStepOut) {
+      this.walkStepOut.textContent = this.walkStep.value;
+    }
   };
 
-  // TODO: helper functions to parse float for walkStep and lookStep from html
-  // getWalkStep() {
-  // }
-
+  // DONE: helper functions to parse float for walkStep and lookStep from html
   getLookStep() {
     if (!this.lookStep) return;
     return parseFloat(this.lookStep.value);
+  }
+
+  getWalkStep() {
+    if (!this.walkStep) return;
+    return parseFloat(this.walkStep.value);
   }
 
   // parse float
@@ -178,56 +164,83 @@ export class Controls {
   // TODO: handle mouse events
   onMouseDown(event) {
     // TODO: set variables: this.isDragging, this.prevMouseX, this.prevMouseY, this.dragged
+    this.isDragging = true;
+    this.prevMouseX = event.clientX;
+    this.prevMouseY = event.clientY;
+    this.dragged = false;
   }
 
   onMouseMove(event) {
     if (!this.isDragging) return; // error check: don't do anything if not in dragging mode
 
-    // TODO: compute delta X and Y in pixel space (mouse movement)
+    // DONE: compute delta X and Y in pixel space (mouse movement)
+    const deltaX = event.clientX - this.prevMouseX;
+    const deltaY = event.clientY - this.prevMouseY;
 
-    // TODO: orbit camera using Camera.rotate (delta is in pixels)
+    // DONE: orbit camera using Camera.rotate (delta is in pixels)
+    this.camera.rotate(deltaX, deltaY);
 
-    // TODO: update prevMouseX and prevMouseY
+    // DONE: update prevMouseX and prevMouseY
+    this.prevMouseX = event.clientX;
+    this.prevMouseY = event.clientY;
   }
 
   onMouseUp() {
-    // TODO: set variables: this.isDragging
+    // DONE: set variables: this.isDragging
+    this.isDragging = false;
   }
 
   onWheel(event) {
-    // TODO: handle trackpad / mouse wheel zoom; HINT: by calling camera's zoom function
-
+    // DONE: handle trackpad / mouse wheel zoom; HINT: by calling camera's zoom function
+    this.camera.adjustZoom(event.deltaY);
     event.preventDefault(); // avoid page scroll while zooming
   }
 
   // ----------------- Keyboard controls: WASD + arrow keys: -----------------
   onKeyDown(event) {
-    // TODO: get variables MOVE_STEP and LOOK_STEP
-    // const MOVE_STEP = ...
-    // const LOOK_STEP = ...
+    // DONE: get variables MOVE_STEP and LOOK_STEP
+    const WALK_STEP = this.getWalkStep();
+    const LOOK_STEP = this.getLookStep();
     let handled = false;
 
     switch (event.code) {
       // ----- LOOKING: Arrow keys -----
       case "ArrowLeft":
-        // TODO: adjust camera to look left
+        this.camera.rotate(-LOOK_STEP, 0.0);
         handled = true;
         break;
       case "ArrowRight":
-        // TODO: adjust camera to look right
+        this.camera.rotate(LOOK_STEP, 0.0);
         handled = true;
         break;
       case "ArrowUp":
-        // TODO: adjust camera to look up
+        this.camera.rotate(0.0, -LOOK_STEP);
         handled = true;
         break;
       case "ArrowDown":
-        // TODO: adjust camera to look down
+        this.camera.rotate(0.0, LOOK_STEP);
         handled = true;
         break;
 
       // ----- WALKING: WASD -----
-      // TODO: handle W, A, S, D cases by calling camera.moveForward() and camera.moveRight()
+      // DONE: handle W, A, S, D cases by calling camera.moveForward() and camera.moveRight()
+      case "KeyW":
+        console.log("Pressed w!");
+        this.camera.moveForward(WALK_STEP);
+        handled = true;
+        break;
+      case "KeyA":
+        this.camera.moveRight(-WALK_STEP);
+        handled = true;
+        break;
+      case "KeyS":
+        this.camera.moveForward(-WALK_STEP);
+        handled = true;
+        break;
+      case "KeyD":
+        this.camera.moveRight(WALK_STEP);
+        handled = true;
+        break;
     }
 
     if (handled) {
